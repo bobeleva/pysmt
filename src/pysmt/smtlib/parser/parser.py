@@ -35,6 +35,7 @@ from pysmt.exceptions import (
     PysmtSyntaxError,
     PysmtTypeError,
     UndefinedLogicError,
+    UndefinedSymbolError,
     UnknownSmtLibCommandError,
 )
 from pysmt.fnode import FNode
@@ -815,8 +816,7 @@ class SmtLibParser:
                         res = mgr.Real(frac)
 
                 except ValueError:
-                    # a string constant
-                    res = mgr.String(token)
+                    raise UndefinedSymbolError(token) from None
             self.cache.bind(token, res)
         return res
 

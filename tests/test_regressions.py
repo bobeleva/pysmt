@@ -345,6 +345,32 @@ class TestRegressions(TestCase):
         Symbol("")
         self.assertEqual(hr_parse("''"), Symbol(""))
 
+    def test_undeclared_symbol_in_smtlib_is_an_error(self):
+        # An undeclared name used to be read as a String constant, so a typo
+        # in a variable name turned it into a literal and could flip the
+        # answer (#915). SMT-LIB 2.6, 4.2.4: a term is well-sorted with
+        # respect to the current signature.
+        declarations = """(set-logic QF_SLIA)
+        (declare-fun user () String)
+        (declare-fun s () String)
+        (declare-fun n () Int)
+        """
+        for body, name in (
+            ('(assert (= usr "admin"))', "usr"),
+            ("(assert (= s foo))", "foo"),
+            ("(assert (= n foo))", "foo"),
+        ):
+            with self.assertRaises(UndefinedSymbolError) as ctx:
+                SmtLibParser().get_script(StringIO(declarations + body))
+            self.assertEqual(ctx.exception.name, name)
+        # A string literal keeps its quotes, and is still a String constant
+        script = SmtLibParser().get_script(
+            StringIO(declarations + '(assert (= s "foo"))')
+        )
+        literal = script.get_last_formula().arg(1)
+        self.assertTrue(literal.is_string_constant())
+        self.assertEqual(literal.constant_value(), "foo")
+
     @skipIfNoSolverForLogic(logics.QF_BV)
     def test_empty_string_symbol_in_solvers(self):
         self.env.allow_empty_var_names = True

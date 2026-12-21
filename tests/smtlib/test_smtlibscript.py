@@ -386,6 +386,7 @@ DEMO_SMTSCRIPT = [
     "(get-proof)",
     "(get-unsat-assumptions)",
     "(get-unsat-core)",
+    "(declare-const z Int)",
     "(get-value (x y z))",
     "(pop 42)",
     "(push 42)",

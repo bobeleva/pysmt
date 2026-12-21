@@ -58,7 +58,8 @@ class TestSmtLibParserOMT(TestCase):
         with self.assertRaises(PysmtSyntaxError):
             parser.get_script(
                 StringIO(
-                    "(assert-soft false :weight (+ 3 (- 4 2)) :id goal :weight z )"
+                    SNIPPET_DECLARATIONS
+                    + "(assert-soft false :weight (+ 3 (- 4 2)) :id goal :weight z )"
                 )
             )
         with self.assertRaises(PysmtSyntaxError):
@@ -70,13 +71,17 @@ class TestSmtLibParserOMT(TestCase):
         with self.assertRaises(PysmtSyntaxError):
             parser.get_script(StringIO("(assert-soft false :not-implemented 12)"))
         with self.assertRaises(PysmtSyntaxError):
-            parser.get_script(StringIO("(maximize z :upper 50 :lower 50 :id abc"))
+            parser.get_script(
+                StringIO(
+                    SNIPPET_DECLARATIONS + "(maximize z :upper 50 :lower 50 :id abc"
+                )
+            )
 
     def test_command_option_value_correctness(self):
         for input_command, command, len_args in TestSmtLibParserOMT.snippet_examples():
             parser = SmtLibParser()
-            script = parser.get_script(StringIO(input_command))
-            cmd = next(iter(script))
+            script = parser.get_script(StringIO(SNIPPET_DECLARATIONS + input_command))
+            cmd = script.commands[-1]
             self.assertEqual(cmd.name, command)
             self.assertEqual(len(cmd.args), len_args)
 
@@ -250,6 +255,9 @@ class TestSmtLibParserOMT(TestCase):
 
 
 OMT_FILE_PATTERN = "tests/smtlib/omt/omt_test%d.smt2.bz2"
+
+# The snippets name symbols, and a name must be declared before it is used (#915)
+SNIPPET_DECLARATIONS = "(declare-fun z () Int)(declare-fun a () Bool)(declare-fun b () Bool)(declare-fun c () Bool)"
 
 TEST_SNIPPETS = [
     ("(assert-soft false :weight 2 :id goal)", "assert-soft", 2),
